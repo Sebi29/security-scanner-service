@@ -12,11 +12,13 @@ import java.util.List;
 public class ScannerOrchestrator {
 
     private final RestTemplate restTemplate;
+    private final MockScannerEngine scannerEngine;
     private final String INVENTORY_API_URL = "http://localhost:8080/api/assets";
 
     @Autowired
-    public ScannerOrchestrator(RestTemplate restTemplate) {
+    public ScannerOrchestrator(RestTemplate restTemplate, MockScannerEngine scannerEngine) {
         this.restTemplate = restTemplate;
+        this.scannerEngine = scannerEngine;
     }
 
     public void fetchAndScanTargets() {
@@ -30,6 +32,7 @@ public class ScannerOrchestrator {
 
             for (AssetTargetDTO target : targets) {
                 System.out.println("Ready for scanning: " + target.getIpOrDomain() + " (" + target.getAssetType() + ")");
+                scannerEngine.performScan(target.getIpOrDomain(), target.getAssetType());
             }
         } else {
             System.out.println("No assets found");
